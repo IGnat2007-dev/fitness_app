@@ -61,7 +61,7 @@ function Home() {
         body:JSON.stringify(setData)
       });
   
-      if(!response.ok)throw new Error("Не удалось сохранить упражнение ОШИБКА");
+      if(!response.ok)throw new Error("Не удалось сохранить упражнение ОШИБКА:");
 
       const savedWorkout=await response.json();
 

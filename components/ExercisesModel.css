@@ -8,7 +8,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000
+    z-index: 1000;
+
+    h5{
+      color: #656464;
+      margin: 0;
+      width: 75%;
+      font-size: 13px;
+      font-family:'Times New Roman', Times, serif;
+    }
   }
 .modal {
     background-color: #fff;

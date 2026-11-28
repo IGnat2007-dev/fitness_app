@@ -6,9 +6,10 @@ function ExerciseItem({exercise,onSelect}){
 
     const [weight,setWeight]=useState('');
     const [reps,setReps]=useState('');
+    const [weightNote,setWeightNote]=useState('')
     
     const handleSave=()=>{
-        if(!weight || !reps){
+        if (!reps){
             return alert('Введи данные')
         }
 
@@ -22,9 +23,35 @@ function ExerciseItem({exercise,onSelect}){
         setReps('');
     };
 
+    const handleWeightChange=(e)=>{
+        const val=e.target.value;
+
+        if(val===''){
+            setWeight('');
+            return;
+        }
+        const cleanVal = val.replace(/^0+(?=\d)/, '');
+        //Регулярное выразение пропускает только цифры и до 2 знаков после точки
+        if (/^\d{0,3}(\.\d{0,1})?$/.test(cleanVal) && Number(cleanVal) <= 150) {
+            setWeight(cleanVal);
+        }
+    };
+
+    const handleRepsChange=(e)=>{
+        const val=e.target.value;
+
+        if(val===''){
+            setReps('');
+            return;
+        }
+        if (/^[1-9]\d{0,2}$/.test(val) && Number(val) <= 100) {
+            setReps(val);
+        }
+    };
+
     return(
         <>
-        <details key={exercise} style={{ marginBottom: '4px' }}>
+        <details name="faq" key={exercise} style={{ marginBottom: '4px' }}>
             <summary 
                 style={{ width: '100%', padding: '8px', cursor: 'pointer' }}>
                 {exercise}
@@ -32,30 +59,26 @@ function ExerciseItem({exercise,onSelect}){
             <div className='options'>
                 <input 
                     type='text'
-                    inputMode='numeric' 
+                    inputMode='decimal' 
                     placeholder='Вес (кг)'
                     value={weight}
                     onChange={(e)=>{
-                        if(e.target.value>=0 && e.target.value<=150){
-                            setWeight(e.target.value)
-                        }
+                        handleWeightChange(e)
                     }}
                 />
-                <p className='error'></p>
+
+                 <h5>! Число от 0 до 150 без лишего (12.5) допускается</h5>
+
                 <input 
                     type='text'
-                    inputMode='numeric' 
+                    inputMode='decimal' 
                     placeholder='Кол. повторений'
                     value={reps}
                     onChange={(e)=>{
-                        if(
-                            e.target.value>=0 && 
-                            e.target.value<=1000){
-                            setReps(e.target.value)
-                        }
+                        handleRepsChange(e)
                     }}
                 />
-                <p className='error'></p>
+                <h5>! Целое число от 1 до 100</h5>
 
                 <button type='button' onClick={handleSave}>Сохранить</button>
                 
@@ -67,8 +90,18 @@ function ExerciseItem({exercise,onSelect}){
 
 export default function ExercisesModel({onClose,onSelect,exercises=[]}){
 
+    const [searchWord,setSearchWord]=useState('')
 
     const AVAILABLE_EXERCISES=exercises;
+    const filteredExercises=AVAILABLE_EXERCISES.filter((exercise)=>{
+        if(searchWord!==''){
+            let length=searchWord.length
+            for(let i =0;i<=length;i++){
+                return exercise.charAt(i).toLowerCase()===searchWord.charAt(i).toLowerCase();
+            }
+        }
+        return AVAILABLE_EXERCISES
+    });
 
     return (
         <div className="overlay" onClick={onClose}>
@@ -76,8 +109,13 @@ export default function ExercisesModel({onClose,onSelect,exercises=[]}){
             <div className="modal" onClick={(e) => e.stopPropagation()}>
                 <h3>Выберите упражнение</h3>
                 
+                <input type="text" placeholder='search' 
+                onChange={(e)=>{
+                    setSearchWord(e.target.value)
+                    
+                }}/>
                 <ul style={{ listStyle: 'none', padding: 0 }}>
-                {AVAILABLE_EXERCISES.map((exercise) => (
+                {filteredExercises.map((exercise) => (
                     <ExerciseItem key={exercise}
                     exercise={exercise}
                     onSelect={onSelect}/>

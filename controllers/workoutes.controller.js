@@ -26,7 +26,8 @@ export const saveWorkouts=async(req,res,next)=>{
     try{
         const {exercise,weight,reps}=await req.body;
 
-        if(!exercise || !weight || !reps){
+        if(!exercise || !reps){
+            console.log('ERROR')
             return res.status(400).json({ error: 'Не все поля получены' });
         }
 
